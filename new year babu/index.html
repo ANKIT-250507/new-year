@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="hi-Latn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Happy New Year, meri jaan</title>
+    <meta name="claude:search"
+        content="A New Year surprise for a partner, set on a small 3D night island where a couple walks between a gate, photos, a love letter and fireworks. Tap the ground or a place name to walk.">
+    <!-- Google Fonts: Kalam & Great Vibes -->
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Great+Vibes&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Base & Safe Area Setup */
+        :root {
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        *, *::before, *::after {
+            box-sizing: inherit;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(180deg, #17103f 0%, #4a2270 65%, #b0508f 100%) fixed;
+            color: #fff4ea;
+            font: 1.05rem/1.6 'Kalam', cursive;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* 3D World Canvas Container */
+        #world {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        #world canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Top Fixed Navigation Bar */
+        #nav {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+            left: 0;
+            right: 0;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.25rem 0.6rem;
+            pointer-events: none;
+        }
+
+        #nav button {
+            pointer-events: auto;
+            font: 700 0.95rem 'Kalam', cursive;
+            background: #ff8fc0;
+            color: #2b0d28;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-radius: 2rem;
+            padding: 0.35rem 1rem;
+            margin: 0;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 10px rgba(255, 143, 192, 0.45);
+            transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        #nav button:hover,
+        #nav button:active {
+            transform: translateY(-2px) scale(1.04);
+            background: #ffa8ce;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 14px rgba(255, 143, 192, 0.75);
+        }
+
+        #nav button.active {
+            background: #ffd27a;
+            color: #2b0d28;
+            box-shadow: 0 0 16px rgba(255, 210, 122, 0.85);
+        }
+
+        /* Subtle Hint Badge */
+        #hint {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 3.6rem);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 8;
+            background: rgba(23, 16, 63, 0.65);
+            backdrop-filter: blur(6px);
+            color: #ffe3f0;
+            font-size: 0.82rem;
+            padding: 0.2rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 210, 122, 0.3);
+            pointer-events: none;
+            white-space: nowrap;
+            transition: opacity 0.4s ease;
+        }
+
+        /* Bottom Overlay Box */
+        #box {
+            position: fixed;
+            left: 0.8rem;
+            right: 0.8rem;
+            bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+            max-width: 34rem;
+            margin: 0 auto;
+            max-height: 62vh;
+            overflow-y: auto;
+            z-index: 12;
+            background: #241650f2;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 210, 122, 0.35);
+            border-radius: 1.25rem;
+            padding: 1.15rem 1.25rem 1.35rem;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(176, 80, 143, 0.28);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+            user-select: text;
+        }
+
+        #box.closed {
+            transform: translateY(120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #box .close-btn {
+            position: absolute;
+            top: 0.55rem;
+            right: 0.7rem;
+            width: 2rem;
+            height: 2rem;
+            padding: 0;
+            margin: 0;
+            border-radius: 50%;
+            background: rgba(255, 143, 192, 0.2);
+            color: #fff4ea;
+            font-size: 1.1rem;
+            line-height: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
+
+        #box .close-btn:hover {
+            background: rgba(255, 143, 192, 0.45);
+        }
+
+        /* Headings */
+        h1 {
+            font: 2.5rem/1.25 "Great Vibes", cursive;
+            color: #ffb3d1;
+            text-shadow: 0 0 18px #ff5fa8;
+            margin: 0.2rem 0 0.65rem;
+        }
+
+        h2 {
+            font: 2rem/1.2 "Great Vibes", cursive;
+            color: #ffd27a;
+            text-shadow: 0 0 14px rgba(255, 179, 71, 0.75);
+            margin: 0.1rem 0 0.6rem;
+        }
+
+        /* Gate Styling inside Box */
+        .gate-card {
+            border: 4px dotted #ffd27a;
+            border-bottom: 0;
+            border-radius: 50% 50% 0 0;
+            padding: 2.4rem 1rem 0.6rem;
+            filter: drop-shadow(0 0 10px rgba(255, 179, 71, 0.65));
+            margin-top: 0.4rem;
+        }
+
+        .couple-emoji {
+            font-size: 3.1rem;
+            margin: 0.4rem 0;
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* Polaroid Photo Cards */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+            gap: 1rem;
+            margin: 0.8rem 0 1rem;
+            padding: 0.3rem;
+        }
+
+        figure.polaroid {
+            background: #fffaf3;
+            color: #3a2230;
+            margin: 0 auto;
+            padding: 0.55rem 0.55rem 0.8rem;
+            width: 100%;
+            max-width: 12rem;
+            border-radius: 0.25rem;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.38);
+            transform: rotate(-3deg);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            cursor: pointer;
+        }
+
+        figure.polaroid:nth-of-type(even) {
+            transform: rotate(3deg);
+        }
+
+        figure.polaroid:hover {
+            transform: rotate(0deg) scale(1.06);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+        }
+
+        figure.polaroid img,
+        figure.polaroid .ph {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: grid;
+            place-items: center;
+            border-radius: 0.15rem;
+        }
+
+        figure.polaroid .ph {
+            background: linear-gradient(135deg, #f6d5da, #ffe9ec);
+            font-size: 2.6rem;
+        }
+
+        figure.polaroid figcaption {
+            margin-top: 0.45rem;
+            font-size: 0.85rem;
+            line-height: 1.3;
+            font-weight: 700;
+            color: #3a2230;
+        }
+
+        /* Photo Lightbox Modal */
+        #lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            background: rgba(16, 10, 42, 0.9);
+            backdrop-filter: blur(8px);
+            display: grid;
+            place-items: center;
+            padding: 1.5rem;
+        }
+
+        #lightbox[hidden] {
+            display: none;
+        }
+
+        #lightbox .lb-card {
+            background: #fffaf3;
+            color: #3a2230;
+            padding: 0.8rem 0.8rem 1.2rem;
+            border-radius: 0.5rem;
+            max-width: 24rem;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        #lightbox img {
+            width: 100%;
+            max-height: 55vh;
+            object-fit: contain;
+            border-radius: 0.25rem;
+            display: block;
+            margin: 0 auto;
+        }
+
+        #lightbox .lb-ph {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #f6d5da, #ffe9ec);
+            display: grid;
+            place-items: center;
+            font-size: 5rem;
+            border-radius: 0.25rem;
+        }
+
+        #lightbox p {
+            margin: 0.75rem 0 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        /* Love Letter Card */
+        .letter {
+            background: #fffaf3;
+            color: #3a2230;
+            padding: 1.2rem 1.3rem;
+            border-radius: 0.6rem;
+            text-align: left;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            border-left: 5px solid #ff8fc0;
+            line-height: 1.75;
+            font-size: 1rem;
+        }
+
+        .letter p {
+            margin: 0.5rem 0;
+        }
+
+        .letter .sign {
+            text-align: right;
+            font-family: "Great Vibes", cursive;
+            font-size: 1.85rem;
+            color: #b0508f;
+            margin-top: 0.8rem;
+        }
+
+        /* Action Buttons inside Box */
+        .action-btn {
+            font: 700 1.05rem 'Kalam', cursive;
+            background: #ff8fc0;
+            color: #2b0d28;
+            border: 0;
+            border-radius: 2rem;
+            padding: 0.5rem 1.6rem;
+            margin-top: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(255, 95, 168, 0.4);
+            transition: transform 0.16s ease, filter 0.16s ease;
+            display: inline-block;
+        }
+
+        .action-btn:hover,
+        .action-btn:active {
+            transform: scale(1.05);
+            filter: brightness(1.08);
+        }
+
+        .view-note {
+            font-size: 0.82rem;
+            color: #ffdce9;
+            opacity: 0.88;
+            margin-top: 0.4rem;
+            display: block;
+        }
+
+        /* Mobile Portrait Optimizations */
+        @media (max-width: 600px) {
+            #nav {
+                gap: 0.35rem;
+                padding: 0.2rem 0.4rem;
+            }
+            #nav button {
+                font-size: 0.85rem;
+                padding: 0.3rem 0.8rem;
+            }
+            #hint {
+                font-size: 0.75rem;
+                top: calc(env(safe-area-inset-top, 0px) + 3.2rem);
+                padding: 0.18rem 0.7rem;
+            }
+            #box {
+                left: 0.55rem;
+                right: 0.55rem;
+                bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
+                max-height: 56vh;
+                padding: 0.95rem 0.95rem 1.15rem;
+                border-radius: 1rem;
+            }
+            h1 {
+                font-size: 2.05rem;
+            }
+            h2 {
+                font-size: 1.7rem;
+            }
+            .gate-card {
+                padding: 1.8rem 0.7rem 0.4rem;
+            }
+            .couple-emoji {
+                font-size: 2.5rem;
+            }
+            .photo-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.65rem;
+            }
+            figure.polaroid {
+                padding: 0.4rem 0.4rem 0.6rem;
+            }
+            figure.polaroid figcaption {
+                font-size: 0.76rem;
+            }
+            .letter {
+                padding: 0.9rem 1rem;
+                font-size: 0.94rem;
+                line-height: 1.65;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 3D Night Island Container -->
+    <div id="world"></div>
+
+    <!-- Top Navigation Bar -->
+    <div id="nav">
+        <button data-spot="gate" class="active">Gate</button>
+        <button data-spot="photos">Photos</button>
+        <button data-spot="letter">Letter</button>
+        <button data-spot="fireworks">Fireworks</button>
+    </div>
+
+    <!-- Small Helper Hint -->
+    <div id="hint">Island par kahin bhi tap karo ya upar button dabao ✨</div>
+
+    <!-- Bottom Overlay Box -->
+    <div id="box"></div>
+
+    <!-- Lightbox for Polaroid Photos -->
+    <div id="lightbox" hidden>
+        <div class="lb-card">
+            <div id="lb-media"></div>
+            <p id="lb-caption"></p>
+            <button class="action-btn" id="lb-close">Band karo</button>
+        </div>
+    </div>
+
+    <!-- Three.js r128 from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        (function () {
+            // ==========================================
+            // 1. Personalization Config (Edit Here!)
+            // ==========================================
+            const HER = "Meri Jaan";
+
+            // Fixed Polaroid cards: replace `src` with your real image paths/URLs (e.g., "photo1.jpg")
+            const PHOTOS = [
+                { src: "image_00311c.jpg", emoji: "🥰", caption: "Tumhare saath har selfie special lagti hai" },
+                { src: "image_00ee89.jpg", emoji: "🤍", caption: "Mere duniya ka sabse sukoon bhara pal" },
+                { src: "image_032f4a.jpg", emoji: "😄", caption: "Humari ye paagal wali smile hamesha aise hi bani rahe" },
+                { src: "image_0352e1.jpg", emoji: "🎂", caption: "Meri jaan, apna haath aise hi hamesha thaame rakhna" }
+            ];
+
+            // Spot Coordinates on the 3D Island
+            const SPOTS = {
+                gate:      { x: 0,    z: 6.2,  label: "Gate" },
+                photos:    { x: -5.2, z: 0.6,  label: "Photos" },
+                letter:    { x: 5.2,  z: 0.6,  label: "Letter" },
+                fireworks: { x: 0,    z: -4.8, label: "Fireworks" }
+            };
+
+            let currentSpot = "gate";
+            let isBoxOpen = true;
+            let activeSpotAtArrival = "gate";
+
+            // DOM Elements
+            const worldEl = document.getElementById("world");
+            const boxEl = document.getElementById("box");
+            const navBtns = document.querySelectorAll("#nav button");
+            const hintEl = document.getElementById("hint");
+            const lightbox = document.getElementById("lightbox");
+            const lbMedia = document.getElementById("lb-media");
+            const lbCaption = document.getElementById("lb-caption");
+            const lbClose = document.getElementById("lb-close");
+
+            // ==========================================
+            // 2. Three.js Scene, Camera & Renderer
+            // ==========================================
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x1f1247, 0.024);
+
+            const camera = new THREE.PerspectiveCamera(
+                52,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                120
+            );
+            camera.position.set(0, 5.2, 15.5);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            worldEl.appendChild(renderer.domElement);
+
+            // ==========================================
+            // 3. Lighting & Night Sky Stars
+            // ==========================================
+            const hemiLight = new THREE.HemisphereLight(0xffb8e6, 0x2b1b54, 0.95);
+            scene.add(hemiLight);
+
+            const moonLight = new THREE.DirectionalLight(0xffe9d6, 0.95);
+            moonLight.position.set(10, 18, 10);
+            moonLight.castShadow = true;
+            moonLight.shadow.mapSize.set(1024, 1024);
+            scene.add(moonLight);
+
+            // Soft Glowing Moon in the background sky
+            const moon = new THREE.Mesh(
+                new THREE.SphereGeometry(2.1, 32, 32),
+                new THREE.MeshBasicMaterial({ color: 0xfff5e4 })
+            );
+            moon.position.set(12, 14, -26);
+            scene.add(moon);
+
+            const moonHalo = new THREE.Mesh(
+                new THREE.SphereGeometry(3.4, 24, 24),
+                new THREE.MeshBasicMaterial({
+                    color: 0xffd9b3,
+                    transparent: true,
+                    opacity: 0.16,
+                    side: THREE.BackSide
+                })
+            );
+            moonHalo.position.copy(moon.position);
+            scene.add(moonHalo);
+
+            // Starfield
+            const starCount = 550;
+            const starPos = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount; i++) {
+                const r = 32 + Math.random() * 42;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI * 0.48;
+                starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                starPos[i * 3 + 1] = 4 + r * Math.cos(phi);
+                starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+            }
+            const starGeo = new THREE.BufferGeometry();
+            starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+            const stars = new THREE.Points(
+                starGeo,
+                new THREE.PointsMaterial({ color: 0xfff4e0, size: 0.24, transparent: true, opacity: 0.92 })
+            );
+            scene.add(stars);
+
+            // ==========================================
+            // 4. Night Island, Stepping Path & Nature Props
+            // ==========================================
+            const island = new THREE.Mesh(
+                new THREE.CylinderGeometry(8.8, 7.2, 1.4, 56),
+                new THREE.MeshStandardMaterial({ color: 0x2a1d52, roughness: 0.92 })
+            );
+            island.position.y = -0.7;
+            island.receiveShadow = true;
+            scene.add(island);
+
+            // Sandy / mossy shore ring
+            const shore = new THREE.Mesh(
+                new THREE.CylinderGeometry(9.2, 8.6, 0.35, 56),
+                new THREE.MeshStandardMaterial({ color: 0x3b2a66, roughness: 0.95 })
+            );
+            shore.position.y = -0.22;
+            shore.receiveShadow = true;
+            scene.add(shore);
+
+            // Subtle glowing rim around island
+            const rim = new THREE.Mesh(
+                new THREE.TorusGeometry(8.75, 0.07, 10, 64),
+                new THREE.MeshBasicMaterial({ color: 0xff8fc0, transparent: true, opacity: 0.45 })
+            );
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.02;
+            scene.add(rim);
+
+            // Surrounding water plane with subtle reflection sheen
+            const water = new THREE.Mesh(
+                new THREE.CircleGeometry(70, 56),
+                new THREE.MeshStandardMaterial({ color: 0x130b2e, roughness: 0.18, metalness: 0.45 })
+            );
+            water.rotation.x = -Math.PI / 2;
+            water.position.y = -0.52;
+            scene.add(water);
+
+            // Stone stepping path connecting Gate -> Center -> Spots
+            const stoneMat = new THREE.MeshStandardMaterial({ color: 0x5c4a7a, roughness: 0.85 });
+            const pathPoints = [
+                [0, 5.2], [0, 3.8], [0, 2.3], [0, 0.8], [0, -0.7], [0, -2.2], [0, -3.6],
+                [-1.4, 0.6], [-2.8, 0.6], [-4.1, 0.6],
+                [1.4, 0.6], [2.8, 0.6], [4.1, 0.6]
+            ];
+            pathPoints.forEach(function (pt, idx) {
+                const stone = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.42 + (idx % 2) * 0.08, 0.48, 0.08, 9),
+                    stoneMat
+                );
+                stone.position.set(pt[0], 0.02, pt[1]);
+                stone.rotation.y = idx * 0.7;
+                stone.receiveShadow = true;
+                scene.add(stone);
+            });
+
+            // Stylized Pine Trees around the island edge
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a2f27, roughness: 0.9 });
+            const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x1e4d4f, roughness: 0.8 });
+            const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x26635d, roughness: 0.8 });
+
+            function addTree(x, z, scale) {
+                const tree = new THREE.Group();
+                tree.position.set(x, 0, z);
+                tree.scale.setScalar(scale);
+
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.1, 8), trunkMat);
+                trunk.position.y = 0.55;
+                trunk.castShadow = true;
+                tree.add(trunk);
+
+                const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.5, 9), leafMat1);
+                c1.position.y = 1.55;
+                c1.castShadow = true;
+                tree.add(c1);
+
+                const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.74, 1.3, 9), leafMat2);
+                c2.position.y = 2.35;
+                c2.castShadow = true;
+                tree.add(c2);
+
+                const c3 = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.0, 9), leafMat1);
+                c3.position.y = 3.0;
+                c3.castShadow = true;
+                tree.add(c3);
+
+                scene.add(tree);
+            }
+
+            [
+                [-6.8, -3.5, 1.1], [-7.4, -1.0, 0.9], [-6.5, 3.8, 1.0],
+                [6.7, -3.2, 1.15], [7.3, -0.5, 0.88], [6.4, 3.9, 1.05],
+                [-3.4, -6.2, 1.0], [3.5, -6.0, 0.95], [0, -7.2, 1.2]
+            ].forEach(function (t) {
+                addTree(t[0], t[1], t[2]);
+            });
+
+            // Small glowing rocks & bushes
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0x453763, roughness: 0.92 });
+            [[-5.6, -4.8, 0.5], [5.8, -4.6, 0.45], [-4.8, 5.2, 0.42], [4.9, 5.0, 0.48], [-2.5, -5.8, 0.36]].forEach(function (r) {
+                const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r[2], 0), rockMat);
+                rock.position.set(r[0], r[2] * 0.45, r[1]);
+                rock.scale.set(1.2, 0.7, 1.0);
+                rock.castShadow = true;
+                scene.add(rock);
+            });
+
+            // Warm Ambient Fireflies (Jugnu)
+            const fireflyCount = 38;
+            const ffPos = new Float32Array(fireflyCount * 3);
+            const ffData = [];
+            for (let i = 0; i < fireflyCount; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const rad = 1.5 + Math.random() * 6.8;
+                const y = 0.5 + Math.random() * 2.8;
+                ffPos[i * 3] = Math.cos(a) * rad;
+                ffPos[i * 3 + 1] = y;
+                ffPos[i * 3 + 2] = Math.sin(a) * rad;
+                ffData.push({ baseY: y, phase: Math.random() * Math.PI * 2, speed: 0.8 + Math.random() * 1.2 });
+            }
+            const ffGeo = new THREE.BufferGeometry();
+            ffGeo.setAttribute("position", new THREE.BufferAttribute(ffPos, 3));
+            const fireflies = new THREE.Points(
+                ffGeo,
+                new THREE.PointsMaterial({
+                    color: 0xffe082,
+                    size: 0.16,
+                    transparent: true,
+                    opacity: 0.85,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                })
+            );
+            scene.add(fireflies);
+
+            // ==========================================
+            // 5. Gate Arch, Spot Markers & Lanterns
+            // ==========================================
+            // Glowing Arch Gate
+            const gateGroup = new THREE.Group();
+            gateGroup.position.set(SPOTS.gate.x, 0, SPOTS.gate.z + 0.8);
+            const arch = new THREE.Mesh(
+                new THREE.TorusGeometry(2.1, 0.12, 12, 40, Math.PI),
+                new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xff9b3d, emissiveIntensity: 0.7 })
+            );
+            arch.position.y = 1.6;
+            gateGroup.add(arch);
+
+            [-2.1, 2.1].forEach(function (px) {
+                const post = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.11, 0.14, 1.6, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xff9b3d, emissiveIntensity: 0.45 })
+                );
+                post.position.set(px, 0.8, 0);
+                gateGroup.add(post);
+            });
+            scene.add(gateGroup);
+
+            // Soft glowing spot rings on the ground
+            const spotColors = { gate: 0xffd27a, photos: 0xff8fc0, letter: 0xffb3d1, fireworks: 0x7afcff };
+            Object.keys(SPOTS).forEach(function (key) {
+                const s = SPOTS[key];
+                const ring = new THREE.Mesh(
+                    new THREE.RingGeometry(0.85, 1.05, 32),
+                    new THREE.MeshBasicMaterial({ color: spotColors[key], side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+                );
+                ring.rotation.x = -Math.PI / 2;
+                ring.position.set(s.x, 0.03, s.z);
+                scene.add(ring);
+            });
+
+            // Floating glowing lanterns
+            const lanterns = [];
+            for (let i = 0; i < 10; i++) {
+                const angle = (i / 10) * Math.PI * 2;
+                const rad = 6.2 + Math.random() * 2.4;
+                const baseY = 1.8 + Math.random() * 2.8;
+                const lantern = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xffd27a : 0xff8fc0 })
+                );
+                lantern.position.set(Math.cos(angle) * rad, baseY, Math.sin(angle) * rad);
+                lantern.userData = { baseY: baseY, phase: Math.random() * Math.PI * 2 };
+                scene.add(lantern);
+                lanterns.push(lantern);
+            }
+
+            // ==========================================
+            // 6. Realistic Articulated 3D Couple
+            // ==========================================
+            const couple = new THREE.Group();
+            couple.position.set(SPOTS.gate.x, 0, SPOTS.gate.z);
+
+            // Soft cozy rim light that travels gently with the couple
+            const coupleRimLight = new THREE.PointLight(0xffd2b8, 0.9, 6.5);
+            coupleRimLight.position.set(0, 2.3, 1.4);
+            couple.add(coupleRimLight);
+
+            const skinMat = new THREE.MeshStandardMaterial({
+                color: 0xf1c2a0,
+                roughness: 0.55,
+                metalness: 0.02
+            });
+
+            function createBoy() {
+                const boy = new THREE.Group();
+                boy.position.x = -0.36;
+
+                const jacketMat = new THREE.MeshStandardMaterial({ color: 0x2c4875, roughness: 0.65 });
+                const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf5f0ea, roughness: 0.8 });
+                const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e2235, roughness: 0.75 });
+                const shoeMat = new THREE.MeshStandardMaterial({ color: 0x16161d, roughness: 0.4 });
+                const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1312, roughness: 0.7 });
+
+                // Legs (pivoted at hip)
+                function makeLeg(xOffset) {
+                    const pivot = new THREE.Group();
+                    pivot.position.set(xOffset, 0.82, 0);
+
+                    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.09, 0.44, 12), pantsMat);
+                    thigh.position.y = -0.22;
+                    thigh.castShadow = true;
+
+                    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.36, 12), pantsMat);
+                    shin.position.y = -0.58;
+                    shin.castShadow = true;
+
+                    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.24), shoeMat);
+                    shoe.position.set(0, -0.78, 0.05);
+                    shoe.castShadow = true;
+
+                    pivot.add(thigh, shin, shoe);
+                    return pivot;
+                }
+
+                const leftLeg = makeLeg(-0.11);
+                const rightLeg = makeLeg(0.11);
+                boy.add(leftLeg, rightLeg);
+
+                // Torso & Jacket
+                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.175, 0.62, 14), jacketMat);
+                torso.scale.set(1.08, 1, 0.72);
+                torso.position.y = 1.12;
+                torso.castShadow = true;
+                boy.add(torso);
+
+                // Inner shirt strip
+                const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.56, 0.06), shirtMat);
+                shirt.position.set(0, 1.14, 0.145);
+                boy.add(shirt);
+
+                // Neck
+                const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.14, 10), skinMat);
+                neck.position.y = 1.48;
+                boy.add(neck);
+
+                // Head
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 20), skinMat);
+                head.scale.set(0.95, 1.05, 0.98);
+                head.position.y = 1.69;
+                head.castShadow = true;
+                boy.add(head);
+
+                // Styled Short Hair
+                const hairCap = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.188, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58),
+                    hairMat
+                );
+                hairCap.position.set(0, 1.72, -0.02);
+                hairCap.rotation.x = -0.18;
+                boy.add(hairCap);
+
+                const quiff = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.14), hairMat);
+                quiff.position.set(0, 1.85, 0.08);
+                quiff.rotation.x = -0.22;
+                boy.add(quiff);
+
+                // Subtle Eyes
+                const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1312 });
+                const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), eyeMat);
+                lEye.position.set(-0.06, 1.69, 0.16);
+                const rEye = lEye.clone();
+                rEye.position.x = 0.06;
+                boy.add(lEye, rEye);
+
+                // Arms (pivoted at shoulder)
+                function makeArm(xOffset, inwardAngle) {
+                    const pivot = new THREE.Group();
+                    pivot.position.set(xOffset, 1.38, 0);
+                    pivot.rotation.z = inwardAngle;
+
+                    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.48, 10), jacketMat);
+                    sleeve.position.y = -0.24;
+                    sleeve.castShadow = true;
+
+                    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), skinMat);
+                    hand.position.y = -0.51;
+
+                    pivot.add(sleeve, hand);
+                    return pivot;
+                }
+
+                const leftArm = makeArm(-0.26, 0.08);
+                const rightArm = makeArm(0.26, -0.28); // reaches toward her hand
+                boy.add(leftArm, rightArm);
+
+                boy.userData = { leftLeg, rightLeg, leftArm, rightArm, torso, baseArmZ: -0.28 };
+                return boy;
+            }
+
+            function createGirl() {
+                const girl = new THREE.Group();
+                girl.position.x = 0.36;
+
+                const dressMat = new THREE.MeshStandardMaterial({
+                    color: 0xd94b82,
+                    roughness: 0.55,
+                    metalness: 0.05
+                });
+                const hairMat = new THREE.MeshStandardMaterial({ color: 0x1c1215, roughness: 0.65 });
+                const heelMat = new THREE.MeshStandardMaterial({ color: 0x3a1829, roughness: 0.4 });
+
+                // Legs (pivoted at hip)
+                function makeLeg(xOffset) {
+                    const pivot = new THREE.Group();
+                    pivot.position.set(xOffset, 0.78, 0);
+
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.056, 0.72, 12), skinMat);
+                    leg.position.y = -0.36;
+                    leg.castShadow = true;
+
+                    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.2), heelMat);
+                    shoe.position.set(0, -0.74, 0.04);
+                    shoe.castShadow = true;
+
+                    pivot.add(leg, shoe);
+                    return pivot;
+                }
+
+                const leftLeg = makeLeg(-0.09);
+                const rightLeg = makeLeg(0.09);
+                girl.add(leftLeg, rightLeg);
+
+                // Flowing Flared Dress / Skirt
+                const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.76, 18, 1, false), dressMat);
+                skirt.position.y = 0.64;
+                skirt.castShadow = true;
+                girl.add(skirt);
+
+                // Fitted Upper Bodice
+                const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.14, 0.44, 14), dressMat);
+                bodice.scale.set(1.05, 1, 0.76);
+                bodice.position.y = 1.15;
+                bodice.castShadow = true;
+                girl.add(bodice);
+
+                // Delicate Belt Accent
+                const belt = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.145, 0.018, 8, 20),
+                    new THREE.MeshBasicMaterial({ color: 0xffd27a })
+                );
+                belt.rotation.x = Math.PI / 2;
+                belt.scale.set(1.04, 0.78, 1);
+                belt.position.y = 0.96;
+                girl.add(belt);
+
+                // Neck
+                const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.14, 10), skinMat);
+                neck.position.y = 1.43;
+                girl.add(neck);
+
+                // Head
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 20), skinMat);
+                head.scale.set(0.94, 1.04, 0.96);
+                head.position.y = 1.62;
+                head.castShadow = true;
+                girl.add(head);
+
+                // Long Flowing Hair
+                const hairTop = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.18, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.62),
+                    hairMat
+                );
+                hairTop.position.set(0, 1.64, -0.02);
+                girl.add(hairTop);
+
+                const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 0.66, 14), hairMat);
+                hairBack.scale.set(1.05, 1, 0.55);
+                hairBack.position.set(0, 1.35, -0.1);
+                girl.add(hairBack);
+
+                // Subtle Eyes
+                const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1312 });
+                const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 8), eyeMat);
+                lEye.position.set(-0.055, 1.62, 0.15);
+                const rEye = lEye.clone();
+                rEye.position.x = 0.055;
+                girl.add(lEye, rEye);
+
+                // Arms (pivoted at shoulder)
+                function makeArm(xOffset, inwardAngle) {
+                    const pivot = new THREE.Group();
+                    pivot.position.set(xOffset, 1.34, 0);
+                    pivot.rotation.z = inwardAngle;
+
+                    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.44, 10), skinMat);
+                    arm.position.y = -0.22;
+                    arm.castShadow = true;
+
+                    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), skinMat);
+                    hand.position.y = -0.46;
+
+                    pivot.add(arm, hand);
+                    return pivot;
+                }
+
+                const leftArm = makeArm(-0.2, 0.28); // reaches toward his hand
+                const rightArm = makeArm(0.2, -0.08);
+                girl.add(leftArm, rightArm);
+
+                girl.userData = { leftLeg, rightLeg, leftArm, rightArm, skirt, baseArmZ: 0.28 };
+                return girl;
+            }
+
+            const partner1 = createBoy();
+            const partner2 = createGirl();
+            couple.add(partner1, partner2);
+
+            // Small glowing heart floating softly above couple
+            const heart = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.14, 0),
+                new THREE.MeshBasicMaterial({ color: 0xff5fa8 })
+            );
+            heart.position.set(0, 2.22, 0);
+            couple.add(heart);
+
+            scene.add(couple);
+
+            // Movement state
+            const targetPos = new THREE.Vector3(SPOTS.gate.x, 0, SPOTS.gate.z);
+            let walking = false;
+            let pendingSpot = null;
+
+            function walkToSpot(spotKey) {
+                const s = SPOTS[spotKey];
+                if (!s) return;
+                currentSpot = spotKey;
+                targetPos.set(s.x, 0, s.z);
+                walking = true;
+                pendingSpot = spotKey;
+                updateNavHighlight(spotKey);
+                if (spotKey === "fireworks") {
+                    launchFireworkBurst(0, 7.5, -5.2);
+                }
+            }
+
+            function walkToPoint(x, z) {
+                // Clamp within island radius
+                const dist = Math.hypot(x, z);
+                const maxR = 7.9;
+                if (dist > maxR) {
+                    x = (x / dist) * maxR;
+                    z = (z / dist) * maxR;
+                }
+                targetPos.set(x, 0, z);
+                walking = true;
+
+                // Check if near any named spot
+                pendingSpot = null;
+                for (const key of Object.keys(SPOTS)) {
+                    const s = SPOTS[key];
+                    if (Math.hypot(x - s.x, z - s.z) < 2.2) {
+                        pendingSpot = key;
+                        currentSpot = key;
+                        updateNavHighlight(key);
+                        break;
+                    }
+                }
+            }
+
+            // ==========================================
+            // 7. 3D Fireworks Particle System
+            // ==========================================
+            const fireworks = [];
+            const fwColors = [0xff5fa8, 0xffd27a, 0x7afcff, 0xb892ff, 0xff8c66, 0x8dff9a];
+
+            function launchFireworkBurst(cx, cy, cz) {
+                const count = 58;
+                const positions = new Float32Array(count * 3);
+                const velocities = [];
+                const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+
+                for (let i = 0; i < count; i++) {
+                    positions[i * 3] = cx;
+                    positions[i * 3 + 1] = cy;
+                    positions[i * 3 + 2] = cz;
+
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(Math.random() * 2 - 1);
+                    const speed = 2.4 + Math.random() * 3.8;
+                    velocities.push(new THREE.Vector3(
+                        Math.sin(phi) * Math.cos(theta) * speed,
+                        Math.cos(phi) * speed,
+                        Math.sin(phi) * Math.sin(theta) * speed
+                    ));
+                }
+
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+                const mat = new THREE.PointsMaterial({
+                    color: color,
+                    size: 0.34,
+                    transparent: true,
+                    opacity: 1,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                const pts = new THREE.Points(geo, mat);
+                scene.add(pts);
+                fireworks.push({ pts, velocities, life: 1.5 + Math.random() * 0.4, maxLife: 1.9 });
+            }
+
+            // Automatic gentle fireworks
+            setInterval(function () {
+                const x = (Math.random() - 0.5) * 14;
+                const y = 6.5 + Math.random() * 5;
+                const z = -6 - Math.random() * 7;
+                launchFireworkBurst(x, y, z);
+            }, 3400);
+
+            // ==========================================
+            // 8. Overlay Box Content & Interactions
+            // ==========================================
+            function updateNavHighlight(key) {
+                navBtns.forEach(function (btn) {
+                    btn.classList.toggle("active", btn.dataset.spot === key);
+                });
+            }
+
+            function closeBox() {
+                isBoxOpen = false;
+                boxEl.classList.add("closed");
+            }
+
+            function openLightbox(item) {
+                lbMedia.innerHTML = "";
+                if (item.src) {
+                    const img = document.createElement("img");
+                    img.src = item.src;
+                    img.alt = item.caption;
+                    lbMedia.appendChild(img);
+                } else {
+                    const ph = document.createElement("div");
+                    ph.className = "lb-ph";
+                    ph.textContent = item.emoji;
+                    lbMedia.appendChild(ph);
+                }
+                lbCaption.textContent = item.caption;
+                lightbox.hidden = false;
+            }
+
+            lbClose.addEventListener("click", function () {
+                lightbox.hidden = true;
+            });
+            lightbox.addEventListener("click", function (e) {
+                if (e.target === lightbox) lightbox.hidden = true;
+            });
+
+            function renderBox(spotKey) {
+                activeSpotAtArrival = spotKey;
+                isBoxOpen = true;
+                boxEl.classList.remove("closed");
+
+                let html = `<button class="close-btn" id="box-close" title="Close">&times;</button>`;
+
+                if (spotKey === "gate") {
+                    html += `
+                        <div class="gate-card">
+                            <h1>Happy New Year, meri jaan</h1>
+                            <div class="couple-emoji">💑✨</div>
+                            <p style="margin:0.3rem 0;">
+                                Chalo is chhote se island par saath ghoomte hain.<br>
+                                Upar diye gaye button dabao ya ground par tap karo!
+                            </p>
+                            <button class="action-btn" id="go-photos">Photos dekho →</button>
+                        </div>
+                    `;
+                } else if (spotKey === "photos") {
+                    html += `<h2>Hamari Yaadein</h2>`;
+                    html += `<div class="photo-grid">`;
+                    PHOTOS.forEach(function (p, i) {
+                        html += `
+                            <figure class="polaroid" data-idx="${i}">
+                                <img src="${p.src}" alt="${p.caption}"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                                <div class="ph" style="display:none;">${p.emoji}</div>
+                                <figcaption>${p.caption}</figcaption>
+                            </figure>
+                        `;
+                    });
+                    html += `</div>`;
+                    html += `<span class="view-note">Kisi bhi photo par tap karke bada dekh sakte ho ✨</span>`;
+                } else if (spotKey === "letter") {
+                    html += `
+                        <h2>Tumhare Naam Ek Khat</h2>
+                        <div class="letter">
+                            <p><strong>${HER},</strong></p>
+                            <p>
+                                Ye saal bahut kuch sikha kar gaya, par sabse khoobsurat cheez jo mujhe mili
+                                wo ho <strong>tum</strong>. Tumhari hasi, tumhari chhoti chhoti baatein aur
+                                har mushkil waqt mein saath rehna meri sabse badi taaqat hai.
+                            </p>
+                            <p>
+                                Naye saal mein bas yahi dua hai ki hum hamesha aise hi haath pakad kar
+                                chalte rahein—har khushi, har sapne aur har adventure mein.
+                            </p>
+                            <p>Happy New Year, jaan. Bahut pyaar karta hoon tumhe! ❤️</p>
+                        </div>
+                    `;
+                } else if (spotKey === "fireworks") {
+                    html += `
+                        <h2>Aasmaan Mein Jashn</h2>
+                        <p style="margin:0.2rem 0 0.5rem;">
+                            Har ek firework mein mere dil ki ek dua hai—tumhari khushi ke liye! 🎆
+                        </p>
+                        <button class="action-btn" id="launch-fw">🎆 Fireworks Chalao!</button>
+                    `;
+                }
+
+                boxEl.innerHTML = html;
+
+                // Bind dynamic buttons
+                const closeBtn = document.getElementById("box-close");
+                if (closeBtn) closeBtn.addEventListener("click", closeBox);
+
+                const goPhotos = document.getElementById("go-photos");
+                if (goPhotos) goPhotos.addEventListener("click", function () {
+                    walkToSpot("photos");
+                });
+
+                const launchBtn = document.getElementById("launch-fw");
+                if (launchBtn) launchBtn.addEventListener("click", function () {
+                    for (let i = 0; i < 3; i++) {
+                        setTimeout(function () {
+                            launchFireworkBurst(
+                                (Math.random() - 0.5) * 12,
+                                6.5 + Math.random() * 4.5,
+                                -4.5 - Math.random() * 6
+                            );
+                        }, i * 240);
+                    }
+                });
+
+                const polaroids = boxEl.querySelectorAll("figure.polaroid");
+                polaroids.forEach(function (fig) {
+                    fig.addEventListener("click", function () {
+                        const idx = parseInt(fig.dataset.idx, 10);
+                        openLightbox(PHOTOS[idx]);
+                    });
+                });
+            }
+
+            // Nav bar buttons
+            navBtns.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    hintEl.style.opacity = "0";
+                    walkToSpot(btn.dataset.spot);
+                });
+            });
+
+            // Raycasting to walk by tapping/clicking the island ground
+            const raycaster = new THREE.Raycaster();
+            const pointer = new THREE.Vector2();
+
+            function onPointerTap(clientX, clientY) {
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(pointer, camera);
+                const hits = raycaster.intersectObject(island);
+                if (hits.length > 0) {
+                    hintEl.style.opacity = "0";
+                    const pt = hits[0].point;
+                    walkToPoint(pt.x, pt.z);
+                }
+            }
+
+            renderer.domElement.addEventListener("click", function (e) {
+                onPointerTap(e.clientX, e.clientY);
+            });
+
+            renderer.domElement.addEventListener("touchend", function (e) {
+                if (e.changedTouches && e.changedTouches.length > 0) {
+                    const t = e.changedTouches[0];
+                    onPointerTap(t.clientX, t.clientY);
+                }
+            }, { passive: true });
+
+            // ==========================================
+            // 9. Resize & Main Animation Loop
+            // ==========================================
+            window.addEventListener("resize", function () {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                const elapsed = clock.elapsedTime;
+
+                // Couple smooth walking with realistic articulated limb swing
+                const dx = targetPos.x - couple.position.x;
+                const dz = targetPos.z - couple.position.z;
+                const dist = Math.hypot(dx, dz);
+
+                const b = partner1.userData;
+                const g = partner2.userData;
+
+                if (walking && dist > 0.08) {
+                    const speed = 3.8 * dt;
+                    const step = Math.min(speed, dist);
+                    couple.position.x += (dx / dist) * step;
+                    couple.position.z += (dz / dist) * step;
+                    couple.rotation.y = Math.atan2(dx, dz);
+
+                    const swing = Math.sin(elapsed * 8.5) * 0.42;
+                    const bob = Math.abs(Math.sin(elapsed * 8.5)) * 0.05;
+
+                    partner1.position.y = bob;
+                    b.leftLeg.rotation.x = swing;
+                    b.rightLeg.rotation.x = -swing;
+                    b.leftArm.rotation.x = -swing * 0.65;
+                    b.rightArm.rotation.x = swing * 0.18; // holding hands gently
+
+                    partner2.position.y = bob;
+                    g.leftLeg.rotation.x = -swing;
+                    g.rightLeg.rotation.x = swing;
+                    g.rightArm.rotation.x = swing * 0.65;
+                    g.leftArm.rotation.x = -swing * 0.18;
+                    g.skirt.rotation.z = Math.sin(elapsed * 8.5) * 0.04;
+                } else {
+                    if (walking) {
+                        walking = false;
+                        if (pendingSpot) {
+                            renderBox(pendingSpot);
+                        }
+                    }
+                    // Gentle idle breathing / sway animation
+                    const breathe = Math.sin(elapsed * 2.2) * 0.015;
+                    partner1.position.y = breathe;
+                    partner2.position.y = -breathe;
+
+                    b.leftLeg.rotation.x *= 0.85;
+                    b.rightLeg.rotation.x *= 0.85;
+                    b.leftArm.rotation.x *= 0.85;
+                    b.rightArm.rotation.x *= 0.85;
+
+                    g.leftLeg.rotation.x *= 0.85;
+                    g.rightLeg.rotation.x *= 0.85;
+                    g.leftArm.rotation.x *= 0.85;
+                    g.rightArm.rotation.x *= 0.85;
+                    g.skirt.rotation.z = Math.sin(elapsed * 1.6) * 0.02;
+                }
+
+                // Floating heart & lanterns
+                heart.position.y = 2.22 + Math.sin(elapsed * 3) * 0.09;
+                heart.rotation.y = elapsed * 1.4;
+
+                lanterns.forEach(function (l) {
+                    l.position.y = l.userData.baseY + Math.sin(elapsed * 1.8 + l.userData.phase) * 0.14;
+                });
+
+                // Gentle firefly (jugnu) float
+                const ffArr = fireflies.geometry.attributes.position.array;
+                for (let i = 0; i < fireflyCount; i++) {
+                    const d = ffData[i];
+                    ffArr[i * 3 + 1] = d.baseY + Math.sin(elapsed * d.speed + d.phase) * 0.25;
+                }
+                fireflies.geometry.attributes.position.needsUpdate = true;
+
+                // Subtle camera follow (auto-adjusts distance for portrait phones)
+                const isPortrait = window.innerHeight > window.innerWidth;
+                const baseZ = isPortrait ? 20.5 : 15.5;
+                const baseY = isPortrait ? 6.6 : 5.2;
+                const camTargetX = couple.position.x * 0.35;
+                const camTargetZ = baseZ + couple.position.z * 0.3;
+                camera.position.x += (camTargetX - camera.position.x) * 0.04;
+                camera.position.y += (baseY - camera.position.y) * 0.04;
+                camera.position.z += (camTargetZ - camera.position.z) * 0.04;
+                camera.lookAt(couple.position.x * 0.5, 1.1, couple.position.z * 0.5);
+
+                // Update fireworks particles
+                for (let i = fireworks.length - 1; i >= 0; i--) {
+                    const fw = fireworks[i];
+                    fw.life -= dt;
+                    if (fw.life <= 0) {
+                        scene.remove(fw.pts);
+                        fw.pts.geometry.dispose();
+                        fw.pts.material.dispose();
+                        fireworks.splice(i, 1);
+                        continue;
+                    }
+                    const pos = fw.pts.geometry.attributes.position.array;
+                    for (let j = 0; j < fw.velocities.length; j++) {
+                        const v = fw.velocities[j];
+                        v.y -= 2.4 * dt; // Gravity
+                        v.multiplyScalar(0.985);
+                        pos[j * 3] += v.x * dt;
+                        pos[j * 3 + 1] += v.y * dt;
+                        pos[j * 3 + 2] += v.z * dt;
+                    }
+                    fw.pts.geometry.attributes.position.needsUpdate = true;
+                    fw.pts.material.opacity = Math.max(0, fw.life / fw.maxLife);
+                }
+
+                // Gentle star twinkle
+                stars.rotation.y = elapsed * 0.008;
+
+                renderer.render(scene, camera);
+            }
+
+            // Initialize welcome box & start animation
+            renderBox("gate");
+            window.addEventListener("load", function () {
+                animate();
+            });
+            animate();
+        })();
+    </script>
+</body>
+
+</html>
